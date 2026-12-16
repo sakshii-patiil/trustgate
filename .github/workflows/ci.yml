@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check team scaffold
+        run: |
+          for f in CLAUDE.md REQUIREMENTS.md .claude/agents/pm.md .claude/agents/developer.md .claude/agents/tester.md; do
+            test -f "$f" || { echo "Missing $f"; exit 1; }
+          done
+          echo "Scaffold OK"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Placeholder: the developer agent replaces these steps with real lint,
+      # unit tests and demo once the CTO approves the spec.
+      - name: Lint (when code exists)
+        run: |
+          if git ls-files '*.py' | grep -q .; then
+            pip install ruff && ruff check .
+          else
+            echo "No Python code yet, skipping lint"
+          fi
+
+      - name: Tests (when tests exist)
+        run: |
+          if [ -d tests ]; then
+            pip install pytest && pytest -q
+          else
+            echo "No tests yet, skipping"
+          fi
